@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ariana Ruiz — Casting Book</title>
+
+  <!-- Privacy: keep this page out of search engines -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+
+  <!-- Tailwind play CDN (no build step) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Fredoka (headings) + Nunito (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@300;400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+       cream background, terracotta accent, warm neutral text
+       ============================================================ */
+    :root {
+      --bg: #FAF8F5;
+      --accent: #C97B5A;
+      --accent-dark: #A8624A;
+      --text: #2D2D2D;
+      --secondary: #7A6E67;
+      --line: #E8E1D9;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    .text-secondary { color: var(--secondary); }
+    .text-accent    { color: var(--accent); }
+    .bg-accent      { background-color: var(--accent); }
+    .border-line    { border-color: var(--line); }
+
+    /* ---- CSS-only placeholder boxes (no external image services) ---- */
+    .placeholder {
+      background-color: #E8E1D9;
+      background-image:
+        linear-gradient(135deg, rgba(0,0,0,0.04) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(0,0,0,0.04) 25%, transparent 25%),
+        linear-gradient(45deg,  rgba(0,0,0,0.04) 25%, transparent 25%),
+        linear-gradient(315deg, rgba(0,0,0,0.04) 25%, transparent 25%);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 0, 12px -12px, 0 12px;
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    /* ---- Password gate ---- */
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, #FAF8F5 0%, #F2E9DF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .gate.hidden { display: none; }
+
+    .gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 2.25rem 1.75rem;
+      box-shadow: 0 10px 40px rgba(45, 45, 45, 0.06);
+      text-align: center;
+    }
+
+    .gate input[type="password"] {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      color: var(--text);
+      background: #FAF8F5;
+      outline: none;
+      transition: border-color 160ms ease;
+    }
+    .gate input[type="password"]:focus {
+      border-color: var(--accent);
+    }
+
+    .gate button {
+      width: 100%;
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background-color 160ms ease;
+    }
+    .gate button:hover { background: var(--accent-dark); }
+
+    /* Shake on wrong password */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15%      { transform: translateX(-8px); }
+      30%      { transform: translateX(8px); }
+      45%      { transform: translateX(-6px); }
+      60%      { transform: translateX(6px); }
+      75%      { transform: translateX(-3px); }
+      90%      { transform: translateX(3px); }
+    }
+    .shake {
+      animation: shake 450ms ease-in-out;
+      border-color: #C97B5A !important;
+    }
+
+    /* Keep page from rendering before unlock (prevents flicker / inspect-bypass UX) */
+    body.locked main { display: none; }
+
+    /* Soft section dividers */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--line), transparent);
+      margin: 0 auto;
+      max-width: 920px;
+    }
+
+    /* Anchor link */
+    a.mail-link {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 1px;
+      transition: color 160ms ease, border-color 160ms ease;
+    }
+    a.mail-link:hover {
+      color: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    /* Section label chip */
+    .eyebrow {
+      display: inline-block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(201, 123, 90, 0.08);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+
+<body class="locked">
+
+  <!-- ============================================================
+       SECTION 0 — PASSWORD GATE
+       Hardcoded password in JS: "ariana2025"
+       Session only (no localStorage / no cookies)
+       Wrong password = shake input, reveal nothing
+       ============================================================ -->
+  <div id="gate" class="gate" aria-modal="true" role="dialog" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <span class="eyebrow">Acceso privado</span>
+      <h1 id="gateTitle" class="text-2xl mt-4" style="color: var(--text);">Casting Book</h1>
+      <p class="text-secondary mt-2 text-sm">
+        Este book es de acceso restringido. Ingrese la clave para continuar.
+      </p>
+
+      <form id="gateForm" class="mt-6" autocomplete="off">
+        <input
+          id="gateInput"
+          type="password"
+          placeholder="Clave de acceso"
+          aria-label="Clave de acceso"
+          required
+        />
+        <button type="submit">Ingresar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MAIN CONTENT (hidden until password unlocks)
+       ============================================================ -->
+  <main>
+
+    <!-- ============================================================
+         SECTION 1 — HERO
+         Headshot placeholder + name + subtitle
+         Photo left / text right on desktop; stacked on mobile
+         ============================================================ -->
+    <section id="hero" class="max-w-6xl mx-auto px-6 pt-16 pb-20 md:pt-24 md:pb-28">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
+
+        <!-- Headshot placeholder: 400 x 500 (4:5) -->
+        <div class="order-1 md:order-1 flex justify-center md:justify-start">
+          <!-- PLACEHOLDER: replace this <div> with an <img src="..."> tag when the headshot is ready -->
+          <div
+            class="placeholder w-full max-w-[400px]"
+            style="aspect-ratio: 4 / 5;"
+            aria-label="Headshot placeholder"
+          >
+            Headshot
+          </div>
+        </div>
+
+        <!-- Name + subtitle -->
+        <div class="order-2 md:order-2 text-center md:text-left">
+          <span class="eyebrow">Casting Book</span>
+          <h1 class="font-display font-semibold text-5xl md:text-6xl lg:text-7xl mt-5 leading-tight">
+            Ariana Ruiz
+          </h1>
+          <p class="font-display text-xl md:text-2xl text-secondary mt-4">
+            Actriz Infantil &middot; Lima, Perú
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ============================================================
+         SECTION 2 — TECHNICAL SHEET
+         Clean cards. Footnote: "Details to be confirmed".
+         ============================================================ -->
+    <section id="technical" class="max-w-6xl mx-auto px-6 py-20 md:py-24">
+      <div class="text-center mb-12">
+        <span class="eyebrow">Ficha técnica</span>
+        <h2 class="font-display font-semibold text-3xl md:text-4xl mt-4">Datos</h2>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto">
+
+        <!-- Card: Age -->
+        <div class="bg-white border border-line rounded-2xl p-6 text-center">
+          <p class="text-xs uppercase tracking-widest text-secondary font-display">Edad</p>
+          <p class="font-display text-3xl md:text-4xl mt-3" style="color: var(--accent);">10</p>
+          <p class="text-xs text-secondary mt-1">años</p>
+        </div>
+
+        <!-- Card: Height (TBC) -->
+        <div class="bg-white border border-line rounded-2xl p-6 text-center">
+          <p class="text-xs uppercase tracking-widest text-secondary font-display">Estatura</p>
+          <p class="font-display text-3xl md:text-4xl mt-3" style="color: var(--accent);">—</p>
+          <p class="text-xs text-secondary mt-1">cm</p>
+        </div>
+
+        <!-- Card: Eyes (TBC) -->
+        <div class="bg-white border border-line rounded-2xl p-6 text-center">
+          <p class="text-xs uppercase tracking-widest text-secondary font-display">Ojos</p>
+          <p class="font-display text-3xl md:text-4xl mt-3" style="color: var(--accent);">—</p>
+          <p class="text-xs text-secondary mt-1">color</p>
+        </div>
+
+        <!-- Card: Hair (TBC) -->
+        <div class="bg-white border border-line rounded-2xl p-6 text-center">
+          <p class="text-xs uppercase tracking-widest text-secondary font-display">Cabello</p>
+          <p class="font-display text-3xl md:text-4xl mt-3" style="color: var(--accent);">—</p>
+          <p class="text-xs text-secondary mt-1">color</p>
+        </div>
+
+      </div>
+
+      <p class="text-center text-xs text-secondary italic mt-8">
+        Datos por confirmar
+      </p>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ============================================================
+         SECTION 3 — VIDEOBOOK
+         Self-tape placeholder. YouTube iframe goes here when ready.
+         ============================================================ -->
+    <section id="videobook" class="max-w-6xl mx-auto px-6 py-20 md:py-24">
+      <div class="text-center mb-12">
+        <span class="eyebrow">Videobook</span>
+        <h2 class="font-display font-semibold text-3xl md:text-4xl mt-4">Self-tape</h2>
+        <p class="text-secondary mt-3">Escenas de actuación &middot; máximo 1:30 min</p>
+      </div>
+
+      <div class="max-w-4xl mx-auto">
+        <!-- PLACEHOLDER: replace this <div> with the YouTube iframe below when the self-tape is uploaded -->
+        <!--
+          <div class="w-full" style="aspect-ratio: 16 / 9;">
+            <iframe
+              class="w-full h-full rounded-xl"
+              src="https://www.youtube.com/embed/VIDEO_ID_HERE"
+              title="Ariana Ruiz — Self-tape"
+              frameborder="0"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        -->
+        <div
+          class="placeholder w-full"
+          style="aspect-ratio: 16 / 9;"
+          aria-label="Self-tape video placeholder"
+        >
+          Self-tape — Próximamente
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ============================================================
+         SECTION 4 — GALLERY
+         6 slots, no lightbox.
+         Labels: Headshot / Plano medio / Plano entero / Lifestyle 1 / Lifestyle 2 / ""
+         ============================================================ -->
+    <section id="gallery" class="max-w-6xl mx-auto px-6 py-20 md:py-24">
+      <div class="text-center mb-12">
+        <span class="eyebrow">Galería</span>
+        <h2 class="font-display font-semibold text-3xl md:text-4xl mt-4">Fotos</h2>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+
+        <!-- PLACEHOLDER 1 — Headshot -->
+        <div class="placeholder" style="aspect-ratio: 4 / 5;" aria-label="Headshot">Headshot</div>
+
+        <!-- PLACEHOLDER 2 — Plano medio -->
+        <div class="placeholder" style="aspect-ratio: 4 / 5;" aria-label="Plano medio">Plano medio</div>
+
+        <!-- PLACEHOLDER 3 — Plano entero -->
+        <div class="placeholder" style="aspect-ratio: 4 / 5;" aria-label="Plano entero">Plano entero</div>
+
+        <!-- PLACEHOLDER 4 — Lifestyle 1 -->
+        <div class="placeholder" style="aspect-ratio: 4 / 5;" aria-label="Lifestyle 1">Lifestyle 1</div>
+
+        <!-- PLACEHOLDER 5 — Lifestyle 2 -->
+        <div class="placeholder" style="aspect-ratio: 4 / 5;" aria-label="Lifestyle 2">Lifestyle 2</div>
+
+        <!-- PLACEHOLDER 6 — empty / future use -->
+        <div class="placeholder" style="aspect-ratio: 4 / 5;" aria-label="Slot disponible"></div>
+
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ============================================================
+         SECTION 5 — TRAINING & SKILLS
+         Two columns: Formación | Habilidades
+         ============================================================ -->
+    <section id="training" class="max-w-6xl mx-auto px-6 py-20 md:py-24">
+      <div class="text-center mb-12">
+        <span class="eyebrow">Formación &amp; Habilidades</span>
+        <h2 class="font-display font-semibold text-3xl md:text-4xl mt-4">Preparación</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 max-w-5xl mx-auto">
+
+        <!-- Column: Formación -->
+        <div class="bg-white border border-line rounded-2xl p-8">
+          <h3 class="font-display text-xl mb-5" style="color: var(--accent);">Formación</h3>
+          <ul class="space-y-3 text-base">
+            <li class="flex items-start gap-3">
+              <span class="mt-2 w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0"></span>
+              <span>Escuela de actuación &mdash; <span class="text-secondary italic">por definir</span></span>
+            </li>
+            <!-- Agregar más líneas de formación aquí -->
+          </ul>
+        </div>
+
+        <!-- Column: Habilidades -->
+        <div class="bg-white border border-line rounded-2xl p-8">
+          <h3 class="font-display text-xl mb-5" style="color: var(--accent);">Habilidades</h3>
+          <ul class="space-y-3 text-base">
+            <li class="flex items-start justify-between gap-3">
+              <span>Canto</span>
+              <span class="text-xs text-secondary font-display uppercase tracking-wider">Intermedio</span>
+            </li>
+            <li class="flex items-start justify-between gap-3">
+              <span>Baile</span>
+              <span class="text-xs text-secondary font-display uppercase tracking-wider">Intermedio</span>
+            </li>
+            <li class="flex items-start justify-between gap-3">
+              <span>Inglés</span>
+              <span class="text-xs text-secondary font-display uppercase tracking-wider">Básico</span>
+            </li>
+            <li class="flex items-start justify-between gap-3">
+              <span>Improvisación</span>
+              <span class="text-xs text-secondary font-display uppercase tracking-wider">Por definir</span>
+            </li>
+            <!-- Agregar más habilidades aquí -->
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ============================================================
+         SECTION 6 — TRAJECTORY (Archive)
+         Clear "Archive" label. 3 YouTube iframe slots (commented out).
+         ============================================================ -->
+    <section id="trajectory" class="max-w-6xl mx-auto px-6 py-20 md:py-24">
+      <div class="text-center mb-4">
+        <span class="eyebrow">Trayectoria</span>
+      </div>
+
+      <!-- Visible archive label -->
+      <div class="text-center mb-10">
+        <h2 class="font-display font-semibold text-3xl md:text-4xl mt-2">
+          Archivo &middot; <span style="color: var(--accent);">El Show de Ariana</span> &middot; 2019&ndash;2022
+        </h2>
+        <p class="text-secondary mt-3 italic text-sm">
+          Contenido grabado entre los 5 y los 8 años
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 max-w-5xl mx-auto">
+
+        <!-- ARCHIVE SLOT 1 -->
+        <!-- PLACEHOLDER: uncomment the iframe below and replace VIDEO_ID_1 when ready -->
+        <!--
+          <div class="w-full" style="aspect-ratio: 16 / 9;">
+            <iframe
+              class="w-full h-full rounded-xl"
+              src="https://www.youtube.com/embed/VIDEO_ID_1"
+              title="El Show de Ariana — clip 1"
+              frameborder="0"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        -->
+        <div class="placeholder" style="aspect-ratio: 16 / 9;" aria-label="Clip 1 placeholder">Clip 1</div>
+
+        <!-- ARCHIVE SLOT 2 -->
+        <!-- PLACEHOLDER: uncomment the iframe below and replace VIDEO_ID_2 when ready -->
+        <!--
+          <div class="w-full" style="aspect-ratio: 16 / 9;">
+            <iframe
+              class="w-full h-full rounded-xl"
+              src="https://www.youtube.com/embed/VIDEO_ID_2"
+              title="El Show de Ariana — clip 2"
+              frameborder="0"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        -->
+        <div class="placeholder" style="aspect-ratio: 16 / 9;" aria-label="Clip 2 placeholder">Clip 2</div>
+
+        <!-- ARCHIVE SLOT 3 -->
+        <!-- PLACEHOLDER: uncomment the iframe below and replace VIDEO_ID_3 when ready -->
+        <!--
+          <div class="w-full" style="aspect-ratio: 16 / 9;">
+            <iframe
+              class="w-full h-full rounded-xl"
+              src="https://www.youtube.com/embed/VIDEO_ID_3"
+              title="El Show de Ariana — clip 3"
+              frameborder="0"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        -->
+        <div class="placeholder" style="aspect-ratio: 16 / 9;" aria-label="Clip 3 placeholder">Clip 3</div>
+
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ============================================================
+         SECTION 7 — CONTACT
+         Email only. No form. Parent/manager: Christian Ruiz.
+         Zero personal data about Ariana.
+         ============================================================ -->
+    <section id="contact" class="max-w-6xl mx-auto px-6 py-20 md:py-28">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="eyebrow">Contacto</span>
+        <h2 class="font-display font-semibold text-3xl md:text-4xl mt-4">
+          Bookings &amp; consultas
+        </h2>
+        <p class="text-secondary mt-4">
+          Christian Ruiz &mdash; padre y representante
+        </p>
+
+        <div class="mt-8">
+          <a
+            class="mail-link font-display text-lg md:text-xl"
+            href="mailto:casting.ariana@gmail.com"
+          >
+            casting.ariana@gmail.com
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal footer -->
+    <footer class="max-w-6xl mx-auto px-6 pb-10 text-center">
+      <p class="text-xs text-secondary">
+        &copy; <span id="year"></span> &middot; Ariana Ruiz &middot; Material privado
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- ============================================================
+       PASSWORD GATE LOGIC
+       - Hardcoded password: "ariana2025"
+       - Session only (reload = re-prompt). No storage.
+       - Wrong = shake input. Reveals nothing.
+       ============================================================ -->
+  <script>
+    (function () {
+      var PASSWORD = "ariana2025";
+
+      var gate  = document.getElementById("gate");
+      var form  = document.getElementById("gateForm");
+      var input = document.getElementById("gateInput");
+
+      function unlock() {
+        document.body.classList.remove("locked");
+        gate.classList.add("hidden");
+      }
+
+      function rejectWrong() {
+        input.classList.remove("shake");
+        // force reflow so the animation can restart on repeat misses
+        void input.offsetWidth;
+        input.classList.add("shake");
+        input.value = "";
+        input.focus();
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (input.value === PASSWORD) {
+          unlock();
+        } else {
+          rejectWrong();
+        }
+      });
+
+      // Autofocus the password field on load
+      window.addEventListener("DOMContentLoaded", function () {
+        input.focus();
+        document.getElementById("year").textContent = new Date().getFullYear();
+      });
+    })();
+  </script>
+
+</body>
+</html>
